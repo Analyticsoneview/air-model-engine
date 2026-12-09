@@ -6,6 +6,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'theme/air_theme.dart';
 import 'auth/air_access_gate.dart';
 
+import 'screens/air_opening_sequence.dart';
 import 'screens/air_connection_screen.dart';
 import 'screens/air_subscription_screen.dart';
 import 'screens/air_support_screen.dart';
@@ -29,6 +30,7 @@ class AirModelEngineApp extends StatefulWidget {
 class _AirModelEngineAppState extends State<AirModelEngineApp> {
   final FlutterSecureStorage _settingsStorage = FlutterSecureStorage();
   AirLook look = AirLook.dark;
+  bool _openingComplete = false;
   bool _serverLoaded = false;
   bool _serverReady = false;
 
@@ -82,7 +84,9 @@ class _AirModelEngineAppState extends State<AirModelEngineApp> {
     title: 'AIR | Investment Intelligence',
     debugShowCheckedModeBanner: false,
     theme: AirTheme.build(look),
-    home: !_serverLoaded
+    home: !_openingComplete
+        ? AirOpeningSequence(onFinished: () => setState(() => _openingComplete = true))
+        : !_serverLoaded
         ? const Scaffold(body: Center(child: CircularProgressIndicator()))
         : !_serverReady
             ? AirServerSetupScreen(onConnected: () => setState(() => _serverReady = true))
